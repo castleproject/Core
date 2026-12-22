@@ -61,6 +61,13 @@ namespace Castle.DynamicProxy.Internal
 		{
 			var value = argument.Value;
 
+			if (argument.ArgumentType.IsEnum)
+			{
+				// Reflection returns the underlying integer for enum arguments. Recover the enum type
+				// so CustomAttributeBuilder can distinguish it from an integer assigned to object.
+				return Enum.ToObject(argument.ArgumentType, value);
+			}
+
 			if (argument.ArgumentType.IsArray && value is IList<CustomAttributeTypedArgument> values)
 			{
 				// `CustomAttributeInfo` represents array values as `ReadOnlyCollection<CustomAttributeTypedArgument>`,

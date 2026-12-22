@@ -14,6 +14,7 @@
 
 namespace Castle.DynamicProxy.Tests
 {
+	using System.IO;
 	using System.Linq;
 	using System.Reflection;
 
@@ -24,6 +25,27 @@ namespace Castle.DynamicProxy.Tests
 	[TestFixture]
 	public class ConstructorWithAttributesOnParametersTestCase : BasePEVerifyTestCase
 	{
+		[Test]
+		public void CustomAttributesPreserveBoxedEnumArguments()
+		{
+			var proxy = generator.CreateClassProxy(typeof(ClassWithBoxedEnumAttribute), new object[] { "" });
+			var parameter = proxy.GetType().GetConstructors().Single()
+				.GetParameters().Single(p => p.Name == "value");
+			var attribute = parameter.GetCustomAttribute<RequiredAttribute>(inherit: false);
+
+			Assert.IsInstanceOf<FileAccess>(attribute.DefaultValue);
+			Assert.AreEqual(FileAccess.ReadWrite, attribute.DefaultValue);
+			Assert.IsInstanceOf<FileMode>(attribute.BadValue);
+			Assert.AreEqual(FileMode.Open, attribute.BadValue);
+		}
+
+		public class ClassWithBoxedEnumAttribute
+		{
+			public ClassWithBoxedEnumAttribute([Required(FileAccess.ReadWrite, BadValue = FileMode.Open)] string value)
+			{
+			}
+		}
+
 		[Test]
 		public void CustomAttributesOnParametersAreCopiedToProxiedObjectConstructor()
 		{
