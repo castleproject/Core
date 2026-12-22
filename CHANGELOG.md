@@ -19,6 +19,7 @@ Bugfixes:
 - `DynamicProxyException` ("duplicate element") when type to proxy contains members whose names differ only in case (@stakx, #691)
 - `DynamicProxyException` ("duplicate element") due to DynamicProxy not accounting for outer type names of nested types (@JelleKerkstra, #692)
 - `AmbiguousMatchException` when using a proxy generation hook that is implemented as a `record class` (@stakx, #720)
+- DynamicProxy preserves boxed enum values when replicating custom attributes (@JohnAdib, #748)
 
 ## 5.2.1 (2025-03-09)
 
